@@ -46,3 +46,51 @@ android_library {
         "androidx.core_core-ktx",
     ],
 }
+
+java_defaults {
+    name: "FundamentalClocksDefaults",
+    sdk_version: "current",
+    min_sdk_version: "36",
+    certificate: "platform",
+    system_ext_specific: true,
+    // Its classes are those of the lock screen, see ClockFace.
+    libs: ["FundamentalClockApi"],
+    static_libs: ["FundamentalClocksKit"],
+    optimize: {
+        optimize: true,
+        shrink_resources: true, // most clocks need few of the fonts
+        proguard_flags_files: ["kit/proguard.flags"],
+    },
+}
+
+android_app {
+    name: "FundamentalClocks-Digital",
+    defaults: ["FundamentalClocksDefaults"],
+    manifest: "clocks/digital/AndroidManifest.xml",
+    srcs: ["clocks/digital/src/**/*.kt"],
+    resource_dirs: ["clocks/digital/res"],
+}
+
+android_app {
+    name: "FundamentalClocks-Stacked",
+    defaults: ["FundamentalClocksDefaults"],
+    manifest: "clocks/stacked/AndroidManifest.xml",
+    srcs: ["clocks/stacked/src/**/*.kt"],
+    resource_dirs: ["clocks/stacked/res"],
+}
+
+android_app {
+    name: "FundamentalClocks-Rect",
+    defaults: ["FundamentalClocksDefaults"],
+    manifest: "clocks/rect/AndroidManifest.xml",
+    srcs: ["clocks/rect/src/**/*.kt"],
+    resource_dirs: ["clocks/rect/res"],
+}
+
+android_app {
+    name: "FundamentalClocks-Round",
+    defaults: ["FundamentalClocksDefaults"],
+    manifest: "clocks/round/AndroidManifest.xml",
+    srcs: ["clocks/round/src/**/*.kt"],
+    resource_dirs: ["clocks/round/res"],
+}
