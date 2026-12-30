@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 class Digits(context: Context, val font: Font) {
     private val paint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = context.resources.getFont(font.res)
+            typeface = font.typeface(context)
             textSize = 1000f
             hinting = Paint.HINTING_OFF // keeps the curves exactly as drawn
             isLinearText = true
@@ -55,8 +55,7 @@ class Digits(context: Context, val font: Font) {
      */
     fun text(s: String, height: Float = font.digit, weight: Int = WEIGHT): Text =
         cache.getOrPut(Triple(s, height.roundToInt(), weight)) {
-            val stretch = if (font.stretches) ", 'HGHT' ${height / font.digit * 100}" else ""
-            paint.fontVariationSettings = "'wght' $weight$stretch"
+            paint.fontVariationSettings = font.axes(height, weight)
             val path = Path().also { paint.getTextPath(s, 0, s.length, 0f, 0f, it) }
             if (font == Font.Stencil) path.op(gaps(s, height, weight), Path.Op.DIFFERENCE)
             Text(path, paint.measureText(s))

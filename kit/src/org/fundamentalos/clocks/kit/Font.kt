@@ -16,13 +16,17 @@
 
 package org.fundamentalos.clocks.kit
 
+import android.content.Context
+import android.graphics.Typeface
 import androidx.annotation.FontRes
 import androidx.annotation.StringRes
 
 /**
  * A font for large digits. The names are what is saved.
  *
+ * @param res the font, or 0 for Fundamental Numerals, which is part of the system
  * @param digit height of the digits for a text size of 1000
+ * @param round how round the corners are, for Fundamental Numerals
  * @param stretches whether it has an axis for the height, so that high digits keep the width of their lines
  */
 enum class Font(
@@ -31,12 +35,24 @@ enum class Font(
     val digit: Float,
     val weights: IntRange,
     val stretches: Boolean = false,
+    val round: Int = 0,
 ) {
-    Inter(R.string.font_inter, R.font.fundamental_numerals, 728f, 200..800, true),
-    Rounded(R.string.font_rounded, R.font.clock_rounded, 728f, 200..800, true),
+    Inter(R.string.font_inter, 0, 728f, 200..800, true),
+    Rounded(R.string.font_rounded, 0, 728f, 200..800, true, round = 100),
     Serif(R.string.font_serif, R.font.clock_serif, 649f, 200..800),
     Geometric(R.string.font_geometric, R.font.clock_geometric, 700f, 300..700),
 
     /** The first one with gaps, which [Digits] cuts. */
-    Stencil(R.string.font_stencil, R.font.fundamental_numerals, 728f, 200..800),
+    Stencil(R.string.font_stencil, 0, 728f, 200..800);
+
+    fun typeface(context: Context): Typeface =
+        if (res == 0) Typeface.create("fundamental-numerals", Typeface.NORMAL) else context.resources.getFont(res)
+
+    /** [height] is that of the digits, for a text size of 1000. */
+    fun axes(height: Float, weight: Int) =
+        buildString {
+            append("'wght' $weight")
+            if (res == 0) append(", 'ROND' $round")
+            if (stretches) append(", 'HGHT' ${height / digit * 100}")
+        }
 }
