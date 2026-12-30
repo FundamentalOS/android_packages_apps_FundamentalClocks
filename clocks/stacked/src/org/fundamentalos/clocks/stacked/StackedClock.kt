@@ -38,7 +38,7 @@ class StackedClock(context: Context, host: ClockHost) : DigitFace(context, host,
         val scale = min(100 * frame.density, line) / digits.font.digit
         // Two digits with 12 hours as well, or the lines would not be equally wide.
         for ((text, baseline) in listOf(frame.hour.padStart(2, '0') to line, frame.minute to frame.height)) {
-            val shape = digits.text(text, line / scale, weight)
+            val shape = digits.text(text, line / scale, weight, equal = true)
             drawDigits(shape, (frame.width - shape.advance * scale) / 2, baseline, scale)
         }
     }

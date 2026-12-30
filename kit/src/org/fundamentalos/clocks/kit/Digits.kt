@@ -40,10 +40,12 @@ class Digits(context: Context, val font: Font) {
         val bounds = RectF().also { path.computeBounds(it, true) }
     }
 
+    private data class Key(val s: String, val height: Int, val weight: Int, val equal: Boolean)
+
     private val cache =
-        object : LinkedHashMap<Triple<String, Int, Int>, Text>(16, .75f, true) {
+        object : LinkedHashMap<Key, Text>(16, .75f, true) {
             // Two lines in all the steps of ClockFace.weight.
-            override fun removeEldestEntry(eldest: Map.Entry<Triple<String, Int, Int>, Text>) = size > 64
+            override fun removeEldestEntry(eldest: Map.Entry<Key, Text>) = size > 64
         }
 
     private val stretch by lazy { Stretch(font, paint) }
@@ -54,9 +56,12 @@ class Digits(context: Context, val font: Font) {
     /**
      * [s] with digits that are [height] units high, if the font can do that. A new height or weight is a new instance of
      * the font, which takes a few milliseconds.
+     *
+     * @param equal whether all digits are equally wide, for lines that stand above each other
      */
-    fun text(s: String, height: Float = font.digit, weight: Int = WEIGHT): Text =
-        cache.getOrPut(Triple(s, height.roundToInt(), weight)) {
+    fun text(s: String, height: Float = font.digit, weight: Int = WEIGHT, equal: Boolean = false): Text =
+        cache.getOrPut(Key(s, height.roundToInt(), weight, equal)) {
+            paint.fontFeatureSettings = if (equal) "tnum" else null
             val times = if (font.stretches) height / font.digit else 1f
             paint.textSize = 1000 * times
             paint.fontVariationSettings = if (times > 1) stretch.axes(times, weight) else font.axes(weight.toFloat())
