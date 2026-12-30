@@ -46,8 +46,10 @@ class Digits(context: Context, val font: Font) {
             override fun removeEldestEntry(eldest: Map.Entry<Triple<String, Int, Int>, Text>) = size > 64
         }
 
-    /** Of "00:00" when it is widest, so that the size does not depend on the time or the weight. */
-    val widest: Float = text("00:00", weight = font.weights.last).bounds.width()
+    private val stretch by lazy { Stretch(font, paint) }
+
+    /** Of the widest time at the highest weight, so that the size does not depend on the time or the weight. */
+    val widest: Float = listOf("00:00", "04:44").maxOf { text(it, weight = font.weights.last).bounds.width() }
 
     /**
      * [s] with digits that are [height] units high, if the font can do that. A new height or weight is a new instance of
@@ -55,7 +57,9 @@ class Digits(context: Context, val font: Font) {
      */
     fun text(s: String, height: Float = font.digit, weight: Int = WEIGHT): Text =
         cache.getOrPut(Triple(s, height.roundToInt(), weight)) {
-            paint.fontVariationSettings = font.axes(height, weight)
+            val times = if (font.stretches) height / font.digit else 1f
+            paint.textSize = 1000 * times
+            paint.fontVariationSettings = if (times > 1) stretch.axes(times, weight) else font.axes(weight.toFloat())
             val path = Path().also { paint.getTextPath(s, 0, s.length, 0f, 0f, it) }
             if (font == Font.Stencil) path.op(gaps(s, height, weight), Path.Op.DIFFERENCE)
             Text(path, paint.measureText(s))
@@ -66,8 +70,9 @@ class Digits(context: Context, val font: Font) {
         Path().apply {
             val gap = 34f + .03f * weight
             var x = 0f
-            for (c in s) {
-                val width = paint.measureText(c.toString())
+            val widths = FloatArray(s.length).also { paint.getTextWidths(s, it) } // with the kerning
+            for ((i, c) in s.withIndex()) {
+                val width = widths[i]
                 if (c.isDigit() && c != '1') {
                     val left = x + width * (if (c == '4') .38f else .5f) - gap / 2
                     addRect(left, -height - 50, left + gap, 50f, Path.Direction.CW)

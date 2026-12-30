@@ -28,7 +28,7 @@ import org.fundamentalos.clocks.kit.hour
 import org.fundamentalos.clocks.kit.minute
 
 /** The time in one line. */
-class DigitalClock(context: Context, host: ClockHost) : DigitFace(context, host, highest = 380f) {
+class DigitalClock(context: Context, host: ClockHost) : DigitFace(context, host, highest = 240f) {
     override fun getName(): String = context.getString(R.string.name)
 
     override fun getMinHeight() = 96f
@@ -38,6 +38,8 @@ class DigitalClock(context: Context, host: ClockHost) : DigitFace(context, host,
         val usual = min(minHeight * frame.density, frame.height)
         val scale = min(usual / digits.font.digit, frame.width * .91f / digits.widest)
         val text = digits.text(frame.hour + ":" + frame.minute, frame.height / scale, weight)
-        drawDigits(text, (frame.width - text.advance * scale) / 2, frame.height, scale)
+        // On a narrow screen the font may not get narrow enough: then the digits are not quite as high.
+        val fit = min(scale, frame.width / text.advance)
+        drawDigits(text, (frame.width - text.advance * fit) / 2, frame.height, fit)
     }
 }

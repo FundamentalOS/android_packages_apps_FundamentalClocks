@@ -24,10 +24,10 @@ import androidx.annotation.StringRes
 /**
  * A font for large digits. The names are what is saved.
  *
- * @param res the font, or 0 for Fundamental Numerals, which is part of the system
+ * @param res the font, or 0 for Fundamental Sans, which is part of the system
  * @param digit height of the digits for a text size of 1000
- * @param round how round the corners are, for Fundamental Numerals
- * @param stretches whether it has an axis for the height, so that high digits keep the width of their lines
+ * @param round how round the ends are, for Fundamental Sans
+ * @param stretches whether it has an axis for the width: high digits are large and narrow ones, see [Stretch]
  */
 enum class Font(
     @param:StringRes val label: Int,
@@ -46,13 +46,13 @@ enum class Font(
     Stencil(R.string.font_stencil, 0, 728f, 200..800);
 
     fun typeface(context: Context): Typeface =
-        if (res == 0) Typeface.create("fundamental-numerals", Typeface.NORMAL) else context.resources.getFont(res)
+        if (res == 0) Typeface.create("fundamental-sans-display", Typeface.NORMAL) else context.resources.getFont(res)
 
-    /** [height] is that of the digits, for a text size of 1000. */
-    fun axes(height: Float, weight: Int) =
+    /** [width] in percent, for a font that [stretches]. */
+    fun axes(weight: Float, width: Float = 100f) =
         buildString {
             append("'wght' $weight")
-            if (res == 0) append(", 'ROND' $round")
-            if (stretches) append(", 'HGHT' ${height / digit * 100}")
+            if (res == 0) append(", 'opsz' 32, 'ROND' $round")
+            if (stretches) append(", 'wdth' $width")
         }
 }
