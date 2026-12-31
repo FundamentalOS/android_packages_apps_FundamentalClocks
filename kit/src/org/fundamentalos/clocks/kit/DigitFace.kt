@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,6 @@ package org.fundamentalos.clocks.kit
 import android.content.Context
 import android.graphics.Canvas
 import java.util.EnumMap
-import kotlin.math.roundToInt
 import org.fundamentalos.clock.ClockFace
 import org.fundamentalos.clock.ClockFrame
 import org.fundamentalos.clock.ClockHost
@@ -44,7 +43,7 @@ abstract class DigitFace(context: Context, host: ClockHost, private val highest:
     final override fun draw(canvas: Canvas, frame: ClockFrame) =
         canvas.draw(frame, digits(frame.settings.font), weight(frame))
 
-    protected abstract fun Canvas.draw(frame: ClockFrame, digits: Digits, weight: Int)
+    protected abstract fun Canvas.draw(frame: ClockFrame, digits: Digits, weight: Weight)
 
     final override fun drawItem(canvas: Canvas, width: Float, height: Float, option: String, item: String) {
         if (option != FONT) return
@@ -56,15 +55,10 @@ abstract class DigitFace(context: Context, host: ClockHost, private val highest:
 
     private fun digits(font: Font) = digits.getOrPut(font) { Digits(context, font) }
 
-    /**
-     * Thinner on the always-on display, which lights fewer pixels: less power and less burn-in. It gets there in steps
-     * too small to see, because each weight on the way takes time to make and is kept for the next time.
-     */
-    private fun weight(frame: ClockFrame): Int {
+    private fun weight(frame: ClockFrame): Weight {
         val weights = frame.settings.font.weights
-        val weight = frame.settings.getNumber(WEIGHT, weights.first, weights.last, Digits.WEIGHT)
-        val thin = (weight - 200).coerceAtLeast(weights.first)
-        return weight + (thin - weight) * (frame.doze * STEPS).roundToInt() / STEPS
+        val lit = frame.settings.getNumber(WEIGHT, weights.first, weights.last, Digits.WEIGHT)
+        return Weight(lit, (lit - 200).coerceAtLeast(weights.first), frame.doze)
     }
 
     private val ClockSettings.font
@@ -73,7 +67,6 @@ abstract class DigitFace(context: Context, host: ClockHost, private val highest:
     private companion object {
         const val FONT = "font"
         const val WEIGHT = "weight"
-        const val STEPS = 16
     }
 }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,6 +23,7 @@ import org.fundamentalos.clock.ClockFrame
 import org.fundamentalos.clock.ClockHost
 import org.fundamentalos.clocks.kit.DigitFace
 import org.fundamentalos.clocks.kit.Digits
+import org.fundamentalos.clocks.kit.Weight
 import org.fundamentalos.clocks.kit.drawDigits
 import org.fundamentalos.clocks.kit.hour
 import org.fundamentalos.clocks.kit.minute
@@ -33,7 +34,7 @@ class DigitalClock(context: Context, host: ClockHost) : DigitFace(context, host,
 
     override fun getMinHeight() = 96f
 
-    override fun Canvas.draw(frame: ClockFrame, digits: Digits, weight: Int) {
+    override fun Canvas.draw(frame: ClockFrame, digits: Digits, weight: Weight) {
         // The width sets the size of the digits, so that it stays the same all day.
         val usual = min(minHeight * frame.density, frame.height)
         val scale = min(usual / digits.font.digit, frame.width * .91f / digits.widest)

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,6 +23,7 @@ import org.fundamentalos.clock.ClockFrame
 import org.fundamentalos.clock.ClockHost
 import org.fundamentalos.clocks.kit.DigitFace
 import org.fundamentalos.clocks.kit.Digits
+import org.fundamentalos.clocks.kit.Weight
 import org.fundamentalos.clocks.kit.drawDigits
 import org.fundamentalos.clocks.kit.hour
 import org.fundamentalos.clocks.kit.minute
@@ -33,7 +34,7 @@ class StackedClock(context: Context, host: ClockHost) : DigitFace(context, host,
 
     override fun getMinHeight() = 218f
 
-    override fun Canvas.draw(frame: ClockFrame, digits: Digits, weight: Int) {
+    override fun Canvas.draw(frame: ClockFrame, digits: Digits, weight: Weight) {
         val line = (frame.height - 18 * frame.density) / 2
         val scale = min(100 * frame.density, line) / digits.font.digit
         // Two digits with 12 hours as well, or the lines would not be equally wide.

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,6 +25,12 @@ import android.graphics.RectF
 import androidx.core.graphics.withTranslation
 import kotlin.math.roundToInt
 
+/**
+ * How heavy digits are: [lit], and [thin] on the always-on display, which lights fewer pixels: less power and less
+ * burn-in. [doze] is how far the phone has gone there, from 0 to 1.
+ */
+class Weight(val lit: Int, val thin: Int, val doze: Float)
+
 /** The digits of a [font] as outlines, so that they can be placed by their edges and not by the line height. */
 class Digits(context: Context, val font: Font) {
     private val paint =
@@ -44,7 +50,7 @@ class Digits(context: Context, val font: Font) {
 
     private val cache =
         object : LinkedHashMap<Key, Text>(16, .75f, true) {
-            // Two lines in all the steps of ClockFace.weight.
+            // Two lines in all the steps between two weights.
             override fun removeEldestEntry(eldest: Map.Entry<Key, Text>) = size > 64
         }
 
@@ -70,6 +76,24 @@ class Digits(context: Context, val font: Font) {
             Text(path, paint.measureText(s))
         }
 
+    /**
+     * The same on the way to the always-on display. Where possible, what is in between is made of the outlines at both
+     * ends, because each weight on the way is an instance of the font.
+     */
+    fun text(s: String, height: Float, weight: Weight, equal: Boolean = false): Text {
+        if (weight.doze <= 0 || weight.thin == weight.lit) return text(s, height, weight.lit, equal)
+        if (weight.doze >= 1) return text(s, height, weight.thin, equal)
+        val lit = text(s, height, weight.lit, equal)
+        val thin = text(s, height, weight.thin, equal)
+        // The system joins strokes that overlap and we cut the gaps. After that, weights may have different points.
+        if (font == Font.Stencil || !lit.path.isInterpolatable(thin.path)) {
+            val step = (weight.doze * STEPS).roundToInt() // too small to see
+            return text(s, height, weight.lit + (weight.thin - weight.lit) * step / STEPS, equal)
+        }
+        val path = Path().also { thin.path.interpolate(lit.path, weight.doze, it) } // 1 is the first of the two
+        return Text(path, lit.advance + (thin.advance - lit.advance) * weight.doze)
+    }
+
     /** One upright gap through the middle of every digit; the 1 needs none. */
     private fun gaps(s: String, height: Float, weight: Int) =
         Path().apply {
@@ -88,6 +112,7 @@ class Digits(context: Context, val font: Font) {
 
     companion object {
         const val WEIGHT = 500
+        private const val STEPS = 16
     }
 }
 
