@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,6 +28,7 @@ import androidx.core.graphics.withRotation
 import androidx.core.graphics.withSave
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.min
 import org.fundamentalos.clock.ClockFace
@@ -89,6 +90,9 @@ class RectClock(context: Context, host: ClockHost) : ClockFace(context, host) {
             drawDate(dial, frame, secondary = true)
         }
     }
+
+    /** Only made again when it changes, not for every frame of an animation. */
+    private var weekday: Weekday? = null
 
     private fun dial(frame: ClockFrame) =
         dial?.takeIf { it.width == frame.width && it.height == frame.height && it.dp == frame.density }
@@ -176,8 +180,13 @@ class RectClock(context: Context, host: ClockHost) : ClockFace(context, host) {
 
     private fun weekday(day: LocalDate): String {
         val locale = context.resources.configuration.locales[0]
-        return day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEE"), locale))
+        weekday?.let { if (it.day == day && it.locale == locale) return it.name }
+        val name = day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEE"), locale))
+        weekday = Weekday(day, locale, name)
+        return name
     }
+
+    private class Weekday(val day: LocalDate, val locale: Locale, val name: String)
 
     /** Text ends a little before the hands, so that both can be read when they meet. */
     private fun Canvas.clipOutHands(dial: Dial, frame: ClockFrame) = clipOutPath(
